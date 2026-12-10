@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 from ddgs import DDGS
 
+from core.memory import save_memory
+
 TODO_PATH = Path("data/todos.json")
 
 
@@ -78,6 +80,10 @@ TOOLS = {
     "search_web": {"fn": search_web, "desc": "search the internet. input: search query"},
     "add_todo": {"fn": add_todo, "desc": "add a task to the to-do list. input: task text"},
     "list_todos": {"fn": list_todos, "desc": "show all tasks with ids. input: empty string"},
+    "save_memory": {
+        "fn": save_memory,
+        "desc": "save an important lasting fact or preference about the user to long-term memory. input: one short sentence",
+    },
     "mark_done": {"fn": mark_done, "desc": "mark a task as done. input: task id number"},
 }
 
