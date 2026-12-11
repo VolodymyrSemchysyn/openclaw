@@ -25,7 +25,7 @@ def render_hood_page() -> None:
             st.dataframe(memories, use_container_width=True, hide_index=True)
 
         st.subheader("Relevance for a query")
-        query = st.text_input("Query", placeholder="What is my favourite language?")
+        query = st.text_input("Query", placeholder="What do you know about me?")
         if query:
             rows = search_memory(query, k=1000, min_score=-1.0)
             if rows:

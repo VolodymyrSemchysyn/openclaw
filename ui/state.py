@@ -1,6 +1,6 @@
 import streamlit as st
 
-from core.agent import proactive_message, recall, run_agent
+from core.agent import proactive_message, recall, remember, run_agent
 from core.tools import get_todos, mark_done
 
 HISTORY_LIMIT = 10
@@ -51,6 +51,16 @@ def handle_prompt(prompt: str, persona: dict, user: dict) -> None:
 
     actions = [s.get("action") for s in result.steps]
 
+    if "save_memory" not in actions:
+        saved = remember(prompt)
+        if saved:
+            ss.monologue[-1]["steps"].append(
+                {"step": "mem", "thought": "extracted lasting facts from the message",
+                 "action": "save_memory", "input": "; ".join(saved),
+                 "observation": f"Saved {len(saved)} fact(s)",
+                 "note": "extracted by memory pass"}
+            )
+
     offered = ss.offered_task_id
     ss.offered_task_id = None
     if offered is not None and "search_web" in actions and "mark_done" not in actions:
@@ -59,7 +69,8 @@ def handle_prompt(prompt: str, persona: dict, user: dict) -> None:
         ss.monologue[-1]["steps"].append(
             {"step": "auto", "thought": f"work done, task #{offered} closed by code",
              "action": "mark_done", "input": str(offered),
-             "observation": f"Marked task #{offered} as done.", "note": "closed by code"}
+             "observation": f"Marked task #{offered} as done.",
+             "note": "closed by code"}
         )
 
     if "mark_done" in actions:

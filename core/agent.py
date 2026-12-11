@@ -2,7 +2,7 @@ import json
 from dataclasses import dataclass, field
 
 from core.llm import chat_json
-from core.memory import search_memory
+from core.memory import search_memory, save_memory
 from core.tools import TOOLS, get_todos, run_tool, tools_description
 
 MAX_STEPS = 5
@@ -74,6 +74,36 @@ def recall(query: str) -> list[str]:
     """Long-term memory lookup before answering. Memory must never break the chat."""
     try:
         return [m["text"] for m in search_memory(query)]
+    except Exception:
+        return []
+
+
+EXTRACT_PROMPT = (
+    "Extract lasting personal facts about the user from their message "
+    "(name, age, location, job, weight, goals, habits, preferences). "
+    'Reply with ONE JSON object: {"facts": ["User\'s name is Petro", "User is 27 years old"]}. '
+    "Write each fact as a short third-person sentence. "
+    "Questions, greetings and requests contain no facts: reply {\"facts\": []}. "
+    "Never invent facts."
+)
+
+
+def remember(user_input: str) -> list[str]:
+    """Extract lasting facts from a user message and save them. Never raises."""
+    try:
+        data = chat_json(
+            [{"role": "system", "content": EXTRACT_PROMPT},
+             {"role": "user", "content": user_input}],
+            required_keys=("facts",),
+        )
+        facts = data.get("facts", [])
+        if not isinstance(facts, list):
+            return []
+        saved = []
+        for fact in (str(f).strip() for f in facts):
+            if fact and not save_memory(fact).startswith(("Already", "Error")):
+                saved.append(fact)
+        return saved
     except Exception:
         return []
 
@@ -196,4 +226,3 @@ def proactive_message() -> str | None:
         return None
     task = pending[0]
     return f'I see we still have an unfinished task: "{task["text"]}". Shall I do it now?'
-
