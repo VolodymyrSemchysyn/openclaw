@@ -4,7 +4,7 @@ from ddgs import DDGS
 
 from core.memory import save_memory
 
-TODO_PATH = Path("data/todos.json")
+TODO_PATH = Path(__file__).resolve().parent.parent / "data" / "todos.json"
 
 
 def get_todos() -> list[dict]:
@@ -101,5 +101,3 @@ def run_tool(name: str, tool_input: str) -> str:
         return tool["fn"](tool_input)
     except Exception as e:
         return f"Error while running {name}: {e}"
-
-
